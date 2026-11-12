@@ -1,55 +1,13 @@
-      IF s_specid[] IS NOT INITIAL.
-        gv_filter = cl_shdb_seltab=>combine_seltabs(
-          it_named_seltabs = VALUE #(
-            ( name = 'SUBID' dref = REF #( s_specid[] ) ) ) ).
-      ENDIF.
+Hi Michael,
 
-      zcl_plm_data_extract=>get_esh_data(
-        EXPORTING
-          iv_subcat       = p_subcat
-          iv_subid_filter = gv_filter
-        IMPORTING
-          et_estrh        = gt_head ).
+Regarding the requirement to change the field labels for **MVKE-PRAT2** and **MVKE-PRAT5** in MM03 using CMOD, I would recommend considering the SAP Fiori app **Manage Product Master Data (F1602)** as an alternative.
 
-      IF gt_head IS INITIAL.
-        MESSAGE 'No matching specifications found.' TYPE 'S'
-          DISPLAY LIKE 'I'.
-        RETURN.
-      ENDIF.
+While CMOD is a supported SAP enhancement mechanism, changing standard field labels through this approach is not preferable when the requirement can be fulfilled using modern Fiori capabilities. SAP's Clean Core strategy recommends minimizing changes to standard SAP objects and leveraging supported extensibility options for better maintainability and future upgrades.
 
-      CASE p_sgmnt.
-        WHEN '1'.
-          zcl_plm_data_extract=>get_header(
-            EXPORTING it_head = gt_head
-            IMPORTING et_data = gt_header ).
-          ASSIGN gt_header TO <gt_output>.
-        WHEN '2'.
-          zcl_plm_data_extract=>get_identifiers(
-            EXPORTING it_head = gt_head
-            IMPORTING et_data = gt_ident ).
-          ASSIGN gt_ident TO <gt_output>.
-        WHEN '3'.
-          zcl_plm_data_extract=>get_materials(
-            EXPORTING it_head = gt_head iv_subcat = p_subcat
-            IMPORTING et_data = gt_mat ).
-          ASSIGN gt_mat TO <gt_output>.
-        WHEN '4'.
-          " The class handles ZUT_RFC_DATA_EXT exactly ONCE.
-          " Do not call the RFC again in this report.
-          zcl_plm_data_extract=>get_vat(
-            EXPORTING it_head = gt_head iv_langu = sy-langu
-            IMPORTING et_data = gt_vat ).
-          ASSIGN gt_vat TO <gt_output>.
-        WHEN '5'.
-          zcl_plm_data_extract=>get_composition(
-            EXPORTING it_head = gt_head iv_langu = sy-langu
-            IMPORTING et_data = gt_comp ).
-          ASSIGN gt_comp TO <gt_output>.
-        WHEN '6'.
-          zcl_plm_data_extract=>get_inheritance(
-            EXPORTING it_head = gt_head
-            IMPORTING et_data = gt_inherit ).
-          ASSIGN gt_inherit TO <gt_output>.
-        WHEN OTHERS.
-          MESSAGE 'Select a valid segment (1-6).' TYPE 'E'.
-      ENDCASE.
+Since F1602 already provides these fields and supports UI extensibility, we can use this approach to meet the business requirement while staying aligned with SAP's recommended practices.
+
+**Could you please discuss with the functional team whether the business can use F1602 instead of MM03 for this requirement?**
+
+From a long-term perspective, adopting the Fiori approach would be more sustainable and better aligned with our S/4HANA strategy.
+
+Thanks.
