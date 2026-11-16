@@ -1,13 +1,18 @@
-Hi Michael,
+Sub:Clarification Required – SD_INVOICE Handling in BAdI EDOC_ADAPTOR
 
-Regarding the requirement to change the field labels for **MVKE-PRAT2** and **MVKE-PRAT5** in MM03 using CMOD, I would recommend considering the SAP Fiori app **Manage Product Master Data (F1602)** as an alternative.
+Hi Team,
 
-While CMOD is a supported SAP enhancement mechanism, changing standard field labels through this approach is not preferable when the requirement can be fulfilled using modern Fiori capabilities. SAP's Clean Core strategy recommends minimizing changes to standard SAP objects and leveraging supported extensibility options for better maintainability and future upgrades.
+While implementing BAdI **EDOC_ADAPTOR**, we observed that the `SET_OUTPUT_DATA` method handles two source types:
 
-Since F1602 already provides these fields and supports UI extensibility, we can use this approach to meet the business requirement while staying aligned with SAP's recommended practices.
+- **FI_INVOICE** – Financial Accounting Invoice
+- **SD_INVOICE** – Sales and Distribution Billing Document
 
-**Could you please discuss with the functional team whether the business can use F1602 instead of MM03 for this requirement?**
+We have the test data and logic in place to update the **P_18A (KseF) tag** when `BKPF-XREF_HD` contains the MPP indicator for `FI_INVOICE`.
 
-From a long-term perspective, adopting the Fiori approach would be more sustainable and better aligned with our S/4HANA strategy.
+However, we currently do not have any defined logic or test data for handling `SD_INVOICE`.
+
+Could you please confirm whether **SD_INVOICE should be excluded from this enhancement**, and we should proceed only with `FI_INVOICE`, or whether similar logic is required for SD billing documents as well?
+
+This clarification will help us finalize the implementation accordingly.
 
 Thanks.
