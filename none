@@ -17,3 +17,25 @@
 | `ZR2R_KSEF_PAYMENT_IND` | P    | MPP |
 
 This keeps the naming generic and ensures that the country code, enhancement activation and payment indicator are configurable rather than hardcoded in the ABAP implementation.
+
+    DATA(lt_sort) =
+      io_request->get_sort_elements( ).
+
+    DATA(lv_orderby) = ``.
+
+    LOOP AT lt_sort INTO DATA(ls_sort).
+
+      IF lv_orderby IS NOT INITIAL.
+        lv_orderby &&= `, `.
+      ENDIF.
+
+      lv_orderby &&= ls_sort-element_name.
+
+      IF ls_sort-descending = abap_true.
+        lv_orderby &&= ` DESCENDING`.
+      ELSE.
+        lv_orderby &&= ` ASCENDING`.
+      ENDIF.
+
+    ENDLOOP.
+
