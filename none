@@ -1,18 +1,19 @@
-Sub:Clarification Required – SD_INVOICE Handling in BAdI EDOC_ADAPTOR
+| Object                     | Technical Name              | Description                                 |
+| -------------------------- | --------------------------- | ------------------------------------------- |
+| Package                    | `ZR2R_KSEF`                 | R2R – Poland KSeF Enhancements              |
+| Enhancement Implementation | `ZR2R_KSEF_EDOC_ENH`        | R2R – KSeF eDocument Enhancement            |
+| BAdI Implementation        | `ZR2R_KSEF_EDOC_ADAPTOR`    | R2R – KSeF eDocument Adapter Implementation |
+| Implementing Class         | `ZR2R_CL_KSEF_EDOC_ADAPTOR` | R2R – KSeF eDocument Adapter Class          |
+| Country Variable           | `ZR2R_KSEF_COUNTRY`         | KSeF Country Code                           |
+| Enhancement Switch         | `ZR2R_KSEF_ENH_ACTIVE`      | KSeF Enhancement Activation Switch          |
+| Indicator Variable         | `ZR2R_KSEF_PAYMENT_IND`     | KSeF Split Payment Indicator                |
 
-Hi Team,
+### **TVARVC configuration**
 
-While implementing BAdI **EDOC_ADAPTOR**, we observed that the `SET_OUTPUT_DATA` method handles two source types:
+| NAME                    | TYPE | LOW |
+| ----------------------- | ---- | --- |
+| `ZR2R_KSEF_COUNTRY`     | P    | PL  |
+| `ZR2R_KSEF_ENH_ACTIVE`  | P    | X   |
+| `ZR2R_KSEF_PAYMENT_IND` | P    | MPP |
 
-- **FI_INVOICE** – Financial Accounting Invoice
-- **SD_INVOICE** – Sales and Distribution Billing Document
-
-We have the test data and logic in place to update the **P_18A (KseF) tag** when `BKPF-XREF_HD` contains the MPP indicator for `FI_INVOICE`.
-
-However, we currently do not have any defined logic or test data for handling `SD_INVOICE`.
-
-Could you please confirm whether **SD_INVOICE should be excluded from this enhancement**, and we should proceed only with `FI_INVOICE`, or whether similar logic is required for SD billing documents as well?
-
-This clarification will help us finalize the implementation accordingly.
-
-Thanks.
+This keeps the naming generic and ensures that the country code, enhancement activation and payment indicator are configurable rather than hardcoded in the ABAP implementation.
