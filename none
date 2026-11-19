@@ -18,24 +18,87 @@
 
 This keeps the naming generic and ensures that the country code, enhancement activation and payment indicator are configurable rather than hardcoded in the ABAP implementation.
 
-    DATA(lt_sort) =
-      io_request->get_sort_elements( ).
+*---------------------------------------------------------------------*
+* MARA / MARC / MAKT
+*---------------------------------------------------------------------*
+SELECT mara~matnr
+       mara~mhdhb
+       mara~mhdlp
+       mara~ntgew
+       mara~gewei
+       mara~meins
+       makt~maktx
+  INTO TABLE gt_mara
+  FROM mara
+ INNER JOIN marc
+    ON marc~matnr = mara~matnr
+ INNER JOIN makt
+    ON makt~matnr = mara~matnr
+ WHERE mara~matnr IN s_matnr
+   AND marc~werks = p_werks
+   AND makt~spras = gc_f.
 
-    DATA(lv_orderby) = ``.
+IF sy-subrc <> 0.
+  MESSAGE text-e03 TYPE gc_i.
+  LEAVE LIST-PROCESSING.
+ELSE.
 
-    LOOP AT lt_sort INTO DATA(ls_sort).
+*---------------------------------------------------------------------*
+* MARM
+*---------------------------------------------------------------------*
+  SELECT DISTINCT
+         marm~matnr
+         marm~hoehe
+         marm~breit
+         marm~laeng
+         marm~volum
+         marm~umrez
+         marm~brgew
+         marm~umren
+         marm~meinh
+    INTO TABLE gt_marm
+    FROM marm
+   INNER JOIN mara
+      ON mara~matnr = marm~matnr
+   INNER JOIN marc
+      ON marc~matnr = mara~matnr
+   INNER JOIN makt
+      ON makt~matnr = mara~matnr
+   WHERE mara~matnr IN s_matnr
+     AND marc~werks = p_werks
+     AND makt~spras = gc_f
+     AND marm~meinh IN gr_meinh.
 
-      IF lv_orderby IS NOT INITIAL.
-        lv_orderby &&= `, `.
-      ENDIF.
+  IF sy-subrc <> 0.
+    REFRESH gt_marm.
+  ELSE.
+    SORT gt_marm BY matnr meinh.
+  ENDIF.
 
-      lv_orderby &&= ls_sort-element_name.
+*---------------------------------------------------------------------*
+* ZUPC
+*---------------------------------------------------------------------*
+  SELECT DISTINCT
+         zupc_code~matnr
+         zupc_code~meinh
+         zupc_code~zupcq
+         zupc_code~zupcno
+    INTO TABLE gt_zupc
+    FROM zupc_code
+   INNER JOIN mara
+      ON mara~matnr = zupc_code~matnr
+   INNER JOIN marc
+      ON marc~matnr = mara~matnr
+   INNER JOIN makt
+      ON makt~matnr = mara~matnr
+   WHERE mara~matnr IN s_matnr
+     AND marc~werks = p_werks
+     AND makt~spras = gc_f.
 
-      IF ls_sort-descending = abap_true.
-        lv_orderby &&= ` DESCENDING`.
-      ELSE.
-        lv_orderby &&= ` ASCENDING`.
-      ENDIF.
+  IF sy-subrc <> 0.
+    REFRESH gt_zupc.
+  ELSE.
+    SORT gt_zupc BY matnr meinh zupcq.
+  ENDIF.
 
-    ENDLOOP.
-
+ENDIF.
