@@ -1,104 +1,23 @@
-| Object                     | Technical Name              | Description                                 |
-| -------------------------- | --------------------------- | ------------------------------------------- |
-| Package                    | `ZR2R_KSEF`                 | R2R – Poland KSeF Enhancements              |
-| Enhancement Implementation | `ZR2R_KSEF_EDOC_ENH`        | R2R – KSeF eDocument Enhancement            |
-| BAdI Implementation        | `ZR2R_KSEF_EDOC_ADAPTOR`    | R2R – KSeF eDocument Adapter Implementation |
-| Implementing Class         | `ZR2R_CL_KSEF_EDOC_ADAPTOR` | R2R – KSeF eDocument Adapter Class          |
-| Country Variable           | `ZR2R_KSEF_COUNTRY`         | KSeF Country Code                           |
-| Enhancement Switch         | `ZR2R_KSEF_ENH_ACTIVE`      | KSeF Enhancement Activation Switch          |
-| Indicator Variable         | `ZR2R_KSEF_PAYMENT_IND`     | KSeF Split Payment Indicator                |
+@AbapCatalog.sqlViewAppendName: 'ZXSALDWDATTR'
+@EndUserText.label: 'WD ext: Attribute IDs 01/02'
+extend view I_ProductSalesDeliveryWD with ZX_ProductSalesDeliveryWD
+{
+  // Replace "_ProductSalesDelivery" with the alias used in the WD view's FROM/association.
+  // If WD reads MVKE directly, use the table alias and the MVKE field names instead.
+  _ProductSalesDelivery.ProductHasAttributeID01 as ProductHasAttributeID01,
+  _ProductSalesDelivery.ProductHasAttributeID02 as ProductHasAttributeID02
+}
 
-### **TVARVC configuration**
 
-| NAME                    | TYPE | LOW |
-| ----------------------- | ---- | --- |
-| `ZR2R_KSEF_COUNTRY`     | P    | PL  |
-| `ZR2R_KSEF_ENH_ACTIVE`  | P    | X   |
-| `ZR2R_KSEF_PAYMENT_IND` | P    | MPP |
+@AbapCatalog.sqlViewAppendName: 'ZXCSALDATTR'
+@EndUserText.label: 'C ext: Attribute IDs 01/02'
+extend view C_ProductSalesDelivery with ZX_C_ProductSalesDelivery
+{
+  @UI.identification: [{ position: 910, label: 'Attribute ID 01' }]
+  @EndUserText.label: 'Attribute ID 01'
+  I_ProductSalesDeliveryWD.ProductHasAttributeID01,
 
-This keeps the naming generic and ensures that the country code, enhancement activation and payment indicator are configurable rather than hardcoded in the ABAP implementation.
-
-*---------------------------------------------------------------------*
-* MARA / MARC / MAKT
-*---------------------------------------------------------------------*
-SELECT mara~matnr
-       mara~mhdhb
-       mara~mhdlp
-       mara~ntgew
-       mara~gewei
-       mara~meins
-       makt~maktx
-  INTO TABLE gt_mara
-  FROM mara
- INNER JOIN marc
-    ON marc~matnr = mara~matnr
- INNER JOIN makt
-    ON makt~matnr = mara~matnr
- WHERE mara~matnr IN s_matnr
-   AND marc~werks = p_werks
-   AND makt~spras = gc_f.
-
-IF sy-subrc <> 0.
-  MESSAGE text-e03 TYPE gc_i.
-  LEAVE LIST-PROCESSING.
-ELSE.
-
-*---------------------------------------------------------------------*
-* MARM
-*---------------------------------------------------------------------*
-  SELECT DISTINCT
-         marm~matnr
-         marm~hoehe
-         marm~breit
-         marm~laeng
-         marm~volum
-         marm~umrez
-         marm~brgew
-         marm~umren
-         marm~meinh
-    INTO TABLE gt_marm
-    FROM marm
-   INNER JOIN mara
-      ON mara~matnr = marm~matnr
-   INNER JOIN marc
-      ON marc~matnr = mara~matnr
-   INNER JOIN makt
-      ON makt~matnr = mara~matnr
-   WHERE mara~matnr IN s_matnr
-     AND marc~werks = p_werks
-     AND makt~spras = gc_f
-     AND marm~meinh IN gr_meinh.
-
-  IF sy-subrc <> 0.
-    REFRESH gt_marm.
-  ELSE.
-    SORT gt_marm BY matnr meinh.
-  ENDIF.
-
-*---------------------------------------------------------------------*
-* ZUPC
-*---------------------------------------------------------------------*
-  SELECT DISTINCT
-         zupc_code~matnr
-         zupc_code~meinh
-         zupc_code~zupcq
-         zupc_code~zupcno
-    INTO TABLE gt_zupc
-    FROM zupc_code
-   INNER JOIN mara
-      ON mara~matnr = zupc_code~matnr
-   INNER JOIN marc
-      ON marc~matnr = mara~matnr
-   INNER JOIN makt
-      ON makt~matnr = mara~matnr
-   WHERE mara~matnr IN s_matnr
-     AND marc~werks = p_werks
-     AND makt~spras = gc_f.
-
-  IF sy-subrc <> 0.
-    REFRESH gt_zupc.
-  ELSE.
-    SORT gt_zupc BY matnr meinh zupcq.
-  ENDIF.
-
-ENDIF.
+  @UI.identification: [{ position: 920, label: 'Attribute ID 02' }]
+  @EndUserText.label: 'Attribute ID 02'
+  I_ProductSalesDeliveryWD.ProductHasAttributeID02
+}
