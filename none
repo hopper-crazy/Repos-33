@@ -1,23 +1,11 @@
-@AbapCatalog.sqlViewAppendName: 'ZXSALDWDATTR'
-@EndUserText.label: 'WD ext: Attribute IDs 01/02'
-extend view I_ProductSalesDeliveryWD with ZX_ProductSalesDeliveryWD
+@Metadata.layer: #CUSTOMER
+annotate view C_ProductSalesDelivery with
 {
-  // Replace "_ProductSalesDelivery" with the alias used in the WD view's FROM/association.
-  // If WD reads MVKE directly, use the table alias and the MVKE field names instead.
-  _ProductSalesDelivery.ProductHasAttributeID01 as ProductHasAttributeID01,
-  _ProductSalesDelivery.ProductHasAttributeID02 as ProductHasAttributeID02
-}
+  @UI.fieldGroup: [{ qualifier: 'GroupingTerms', position: 200, label: 'Product Attribute 1' }]
+  @EndUserText.label: 'Product Attribute 1'
+  ProductHasAttributeID01;
 
-
-@AbapCatalog.sqlViewAppendName: 'ZXCSALDATTR'
-@EndUserText.label: 'C ext: Attribute IDs 01/02'
-extend view C_ProductSalesDelivery with ZX_C_ProductSalesDelivery
-{
-  @UI.identification: [{ position: 910, label: 'Attribute ID 01' }]
-  @EndUserText.label: 'Attribute ID 01'
-  I_ProductSalesDeliveryWD.ProductHasAttributeID01,
-
-  @UI.identification: [{ position: 920, label: 'Attribute ID 02' }]
-  @EndUserText.label: 'Attribute ID 02'
-  I_ProductSalesDeliveryWD.ProductHasAttributeID02
+  @UI.fieldGroup: [{ qualifier: 'GroupingTerms', position: 210, label: 'Product Attribute 2' }]
+  @EndUserText.label: 'Product Attribute 2'
+  ProductHasAttributeID02;
 }
