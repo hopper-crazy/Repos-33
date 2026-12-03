@@ -1,11 +1,14 @@
-@Metadata.layer: #CUSTOMER
-annotate view C_ProductSalesDelivery with
-{
-  @UI.fieldGroup: [{ qualifier: 'GroupingTerms', position: 200, label: 'Product Attribute 1' }]
-  @EndUserText.label: 'Product Attribute 1'
-  ProductHasAttributeID01;
+Material	Status	Timestamp
+MAT001	Created	09:00
+MAT001	Released	10:00
+MAT001	Blocked	11:00
+MAT002	Created	09:30
+MAT002	Released	12:00
+MAT003	Created	08:00
+MAT003	Blocked	10:30
 
-  @UI.fieldGroup: [{ qualifier: 'GroupingTerms', position: 210, label: 'Product Attribute 2' }]
-  @EndUserText.label: 'Product Attribute 2'
-  ProductHasAttributeID02;
-}
+Expected output:
+Material	Latest Status	Timestamp
+MAT001	Blocked	11:00
+MAT002	Released	12:00
+MAT003	Blocked	10:30
