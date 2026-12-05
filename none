@@ -1,3 +1,7 @@
+@EndUserText.label: 'Your Field Label'
+@EndUserText.quickInfo: 'Your hover description'
+
+
 abap
 @EndUserText.label: 'Ext: Attribute IDs 01/02 (WD)'
 extend view entity I_ProductSalesDeliveryWD with
