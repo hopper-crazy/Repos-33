@@ -1,14 +1,18 @@
-Material	Status	Timestamp
-MAT001	Created	09:00
-MAT001	Released	10:00
-MAT001	Blocked	11:00
-MAT002	Created	09:30
-MAT002	Released	12:00
-MAT003	Created	08:00
-MAT003	Blocked	10:30
+abap
+@EndUserText.label: 'Ext: Attribute IDs 01/02 (WD)'
+extend view entity I_ProductSalesDeliveryWD with
+{
+  _ProductSalesDelivery.ProductHasAttributeID01 as ProductHasAttributeID01,
+  _ProductSalesDelivery.ProductHasAttributeID02 as ProductHasAttributeID02
+}
 
-Expected output:
-Material	Latest Status	Timestamp
-MAT001	Blocked	11:00
-MAT002	Released	12:00
-MAT003	Blocked	10:30
+Classic view (the source has @AbapCatalog.sqlViewName):
+
+abap
+@AbapCatalog.sqlViewAppendName: 'ZXSALDWDATTR'
+@EndUserText.label: 'Ext: Attribute IDs 01/02 (WD)'
+extend view I_ProductSalesDeliveryWD with ZX_ProductSalesDeliveryWD
+{
+  _ProductSalesDelivery.ProductHasAttributeID01 as ProductHasAttributeID01,
+  _ProductSalesDelivery.ProductHasAttributeID02 as ProductHasAttributeID02
+}
