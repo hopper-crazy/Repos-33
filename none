@@ -1,1 +1,2 @@
 
+We checked the catalog target mapping and found that the MDG tile is mapped to system alias MKCMDG. However, this system alias does not exist in the backend system (SM30 → /UI2/V_ALIASMAP) in dev. We need to compare it with prod and maintain the same configuration in dev.
