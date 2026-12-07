@@ -1,2 +1,33 @@
 
 We checked the catalog target mapping and found that the MDG tile is mapped to system alias MKCMDG. However, this system alias does not exist in the backend system (SM30 → /UI2/V_ALIASMAP) in dev. We need to compare it with prod and maintain the same configuration in dev.
+### **Subject**
+
+**SPICE – Request for SAP AI Core Credentials and LLM Model Recommendation**
+
+### **Comment**
+
+We have successfully created the LangChain chains for our SAP AI Code Review (SPICE) application. To integrate the application with SAP AI Core in the BTP environment, we require the following SAP AI Core configuration details:
+
+```
+AICORE_AUTH_URL=...
+AICORE_CLIENT_ID=...
+AICORE_CLIENT_SECRET=...
+AICORE_BASE_URL=...
+AICORE_RESOURCE_GROUP=...
+```
+
+Additionally, we would appreciate your recommendation for a suitable LLM model based on our application requirements:
+
+- **Input token consumption:** Approximately 100K–250K tokens per request.
+- **Expected usage:** Approximately 40–60 Transport Requests (TRs) per month (40–60 application runs).
+- **Use case:** Automated SAP ABAP code review, focusing on identifying technical issues, performance bottlenecks, and potential critical defects.
+
+Please suggest a suitable model considering its context window, code analysis capabilities, response quality, and token consumption/cost.
+
+### **Reproduction Steps**
+
+1. Develop the LangChain chains for the SPICE application.
+2. Configure the application to connect to SAP AI Core in the BTP environment.
+3. Obtain the required SAP AI Core authentication and connectivity details.
+4. Identify and configure a suitable LLM model deployment based on the expected token consumption and application requirements.
+5. Execute the LangChain chains against SAP ABAP code to perform automated code reviews.
