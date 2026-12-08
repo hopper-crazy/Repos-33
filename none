@@ -1,33 +1,60 @@
+Hi Nitin,
 
-We checked the catalog target mapping and found that the MDG tile is mapped to system alias MKCMDG. However, this system alias does not exist in the backend system (SM30 → /UI2/V_ALIASMAP) in dev. We need to compare it with prod and maintain the same configuration in dev.
-### **Subject**
+I would like to seek your approval to install and evaluate **ABAP Cleaner**, a free, open-source ABAP code-cleanup tool maintained by SAP and available on GitHub under the Apache 2.0 license.
 
-**SPICE – Request for SAP AI Core Credentials and LLM Model Recommendation**
+GitHub Repository: https://github.com/SAP/abap-cleaner
 
-### **Comment**
+**1. Overview and Functionality**
 
-We have successfully created the LangChain chains for our SAP AI Code Review (SPICE) application. To integrate the application with SAP AI Core in the BTP environment, we require the following SAP AI Core configuration details:
+ABAP Cleaner is a tool designed to automate repetitive ABAP code-cleanup activities by applying 100+ configurable cleanup rules. It integrates directly with ABAP Development Tools (ADT) in Eclipse and offers the following capabilities:
 
-```
-AICORE_AUTH_URL=...
-AICORE_CLIENT_ID=...
-AICORE_CLIENT_SECRET=...
-AICORE_BASE_URL=...
-AICORE_RESOURCE_GROUP=...
-```
+- Automated formatting, indentation and alignment of ABAP code.
+- Replacement of obsolete ABAP statements with modern syntax.
+- Reduction of unnecessary nesting and improvement of code readability.
+- Configurable cleanup rules that can be aligned with the SAP Clean ABAP Styleguide and team-specific coding standards.
+- Interactive cleanup mode that allows developers to review individual changes and revert unwanted modifications before applying them.
+- Read-only preview functionality to inspect the proposed changes without modifying the source code.
 
-Additionally, we would appreciate your recommendation for a suitable LLM model based on our application requirements:
+**2. Expected Benefits**
 
-- **Input token consumption:** Approximately 100K–250K tokens per request.
-- **Expected usage:** Approximately 40–60 Transport Requests (TRs) per month (40–60 application runs).
-- **Use case:** Automated SAP ABAP code review, focusing on identifying technical issues, performance bottlenecks, and potential critical defects.
+Introducing this tool could provide several benefits to our development activities:
 
-Please suggest a suitable model considering its context window, code analysis capabilities, response quality, and token consumption/cost.
+- **Improved Productivity:** Reduces time spent on repetitive formatting and manual code-cleanup activities, allowing developers to focus more on implementation and technical improvements.
+- **Code Consistency:** Enables developers to follow a common set of formatting and coding conventions through a shared team configuration.
+- **Improved Readability:** Makes ABAP code easier to understand, maintain and review.
+- **Better Code Reviews:** Reduces review comments related to formatting, indentation and coding-style inconsistencies.
+- **Clean ABAP Alignment:** Helps developers adopt practices recommended by SAP's Clean ABAP Styleguide.
 
-### **Reproduction Steps**
+**3. Code Security and Data Handling**
 
-1. Develop the LangChain chains for the SPICE application.
-2. Configure the application to connect to SAP AI Core in the BTP environment.
-3. Obtain the required SAP AI Core authentication and connectivity details.
-4. Identify and configure a suitable LLM model deployment based on the expected token consumption and application requirements.
-5. Execute the LangChain chains against SAP ABAP code to perform automated code reviews.
+I have also looked into how the tool handles source code and its interaction with the SAP system.
+
+- The cleanup process operates directly on the ABAP source document currently open in the editor.
+- The tool does not make additional backend calls to retrieve or process source code from the SAP system.
+- Source code is not uploaded to any external website or cloud service as part of the cleanup process.
+- Internet access is required to install the ADT plug-in from SAP's GitHub-hosted update site and to check for updates.
+- One consideration is that the ADT plug-in content is currently unsigned, as mentioned in SAP's installation documentation. Therefore, the installation can be subject to the organization's software-security and IT approval policies.
+
+**4. Why Is It Not Included by Default in ADT?**
+
+ABAP Cleaner is distributed as an optional plug-in rather than being bundled with the standard ADT installation. Its installation requires an extensible version of ADT that supports third-party plug-ins.
+
+This allows the tool to be maintained and enhanced independently of the standard ADT release cycle, without requiring changes to the core development environment.
+
+**5. Proposed Approach**
+
+Rather than introducing it across the team immediately, I propose starting with a controlled trial:
+
+- Install the plug-in in the development environment, subject to the required IT/security approval.
+- Initially evaluate it on a few non-critical development objects.
+- Review the changes suggested by the tool before applying them.
+- Perform the necessary syntax checks, ATC checks and functional testing to ensure that the cleanup has not introduced unintended changes.
+- Avoid applying automated cleanup directly to production code or transporting changes without the usual review and approval process.
+- Evaluate the overall benefits and limitations before considering wider adoption.
+
+The intention is to use ABAP Cleaner as an additional development aid, not as a replacement for manual code reviews, ATC checks or existing quality-control processes.
+
+Could you please review the proposal and provide your approval to proceed with a trial of ABAP Cleaner, subject to the applicable IT and security guidelines?
+
+Thanks and regards,  
+[Your Name]
