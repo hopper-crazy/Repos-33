@@ -1,60 +1,22 @@
-Hi Nitin,
+Strict Prohibition on Personal Use or Transfer of Company-Issued Mobile Device
 
-I would like to seek your approval to install and evaluate **ABAP Cleaner**, a free, open-source ABAP code-cleanup tool maintained by SAP and available on GitHub under the Apache 2.0 license.
+Dear Kshitiz,
 
-GitHub Repository: https://github.com/SAP/abap-cleaner
+With reference to your request regarding handing over the company-issued mobile device to a family member, please be advised that such an arrangement is strictly prohibited.
 
-**1. Overview and Functionality**
+The mobile device is an official McCormick asset, configured with a permanent corporate work profile and provided exclusively for authorized business purposes. The device may contain highly sensitive and confidential company information, corporate applications, and internal resources.
 
-ABAP Cleaner is a tool designed to automate repetitive ABAP code-cleanup activities by applying 100+ configurable cleanup rules. It integrates directly with ABAP Development Tools (ADT) in Eclipse and offers the following capabilities:
+Any unauthorized transfer, sharing, or use of the device by a family member or any third party would constitute a serious violation of the company's information security and asset management policies. Such an action would result in a DLF incident being raised and may lead to further investigation and appropriate disciplinary action.
 
-- Automated formatting, indentation and alignment of ABAP code.
-- Replacement of obsolete ABAP statements with modern syntax.
-- Reduction of unnecessary nesting and improvement of code readability.
-- Configurable cleanup rules that can be aligned with the SAP Clean ABAP Styleguide and team-specific coding standards.
-- Interactive cleanup mode that allows developers to review individual changes and revert unwanted modifications before applying them.
-- Read-only preview functionality to inspect the proposed changes without modifying the source code.
+Please note that the device remains company property regardless of your current usage requirements. Under no circumstances are you permitted to hand over the device to any unauthorized individual.
 
-**2. Expected Benefits**
+If you no longer require the mobile device for official purposes, please coordinate with the HR and IT departments to initiate the formal asset return process.
 
-Introducing this tool could provide several benefits to our development activities:
+We expect strict adherence to the company's information security and confidentiality requirements. Any deviation from these requirements will be treated with utmost seriousness.
 
-- **Improved Productivity:** Reduces time spent on repetitive formatting and manual code-cleanup activities, allowing developers to focus more on implementation and technical improvements.
-- **Code Consistency:** Enables developers to follow a common set of formatting and coding conventions through a shared team configuration.
-- **Improved Readability:** Makes ABAP code easier to understand, maintain and review.
-- **Better Code Reviews:** Reduces review comments related to formatting, indentation and coding-style inconsistencies.
-- **Clean ABAP Alignment:** Helps developers adopt practices recommended by SAP's Clean ABAP Styleguide.
+Please acknowledge receipt of this communication and confirm your compliance.
 
-**3. Code Security and Data Handling**
-
-I have also looked into how the tool handles source code and its interaction with the SAP system.
-
-- The cleanup process operates directly on the ABAP source document currently open in the editor.
-- The tool does not make additional backend calls to retrieve or process source code from the SAP system.
-- Source code is not uploaded to any external website or cloud service as part of the cleanup process.
-- Internet access is required to install the ADT plug-in from SAP's GitHub-hosted update site and to check for updates.
-- One consideration is that the ADT plug-in content is currently unsigned, as mentioned in SAP's installation documentation. Therefore, the installation can be subject to the organization's software-security and IT approval policies.
-
-**4. Why Is It Not Included by Default in ADT?**
-
-ABAP Cleaner is distributed as an optional plug-in rather than being bundled with the standard ADT installation. Its installation requires an extensible version of ADT that supports third-party plug-ins.
-
-This allows the tool to be maintained and enhanced independently of the standard ADT release cycle, without requiring changes to the core development environment.
-
-**5. Proposed Approach**
-
-Rather than introducing it across the team immediately, I propose starting with a controlled trial:
-
-- Install the plug-in in the development environment, subject to the required IT/security approval.
-- Initially evaluate it on a few non-critical development objects.
-- Review the changes suggested by the tool before applying them.
-- Perform the necessary syntax checks, ATC checks and functional testing to ensure that the cleanup has not introduced unintended changes.
-- Avoid applying automated cleanup directly to production code or transporting changes without the usual review and approval process.
-- Evaluate the overall benefits and limitations before considering wider adoption.
-
-The intention is to use ABAP Cleaner as an additional development aid, not as a replacement for manual code reviews, ATC checks or existing quality-control processes.
-
-Could you please review the proposal and provide your approval to proceed with a trial of ABAP Cleaner, subject to the applicable IT and security guidelines?
-
-Thanks and regards,  
-[Your Name]
+Regards,  
+**Mary**  
+HR Manager  
+McCormick
