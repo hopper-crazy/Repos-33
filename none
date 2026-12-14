@@ -1,112 +1,251 @@
 <%
-  const creating = mode === "create";
   const editing = mode === "edit";
-  const deleting = mode === "delete";
-  const viewing = mode === "view";
-  const writable = creating || editing;
-  const fieldClass = "mt-2 block h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-normal text-slate-800 shadow-xs outline-none transition hover:border-slate-400 focus:border-[#12408c] focus:ring-4 focus:ring-[#12408c]/15 disabled:cursor-default disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-800 disabled:shadow-none disabled:hover:border-slate-200";
+  const discarding = mode === "discard";
+  const detail = object[config.key] || {};
+  const action = "/details/"+config.key+"/"+encodeURIComponent(object.ID)+(discarding?"/discard":"/update");
+  const fieldClass = "mt-2 block h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-normal text-slate-800 outline-none transition focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 hover:border-slate-400 disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-800 disabled:cursor-default disabled:appearance-none";
   const labelClass = "block text-sm font-semibold text-[#092344]";
-  const action = creating ? "/manage/projects" : writable ? "/manage/projects/" + project.ID + "/update" : deleting ? "/manage/projects/" + project.ID + "/delete" : "";
+  const cardClass = "rise overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm";
+
+  const icons = {
+    pencil: '<path d="m16 3 5 5-13 13-5 1 1-5zM13 6l5 5"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m5 4v7m4-7v7"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    back: '<path d="M19 12H5m7 7-7-7 7-7"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>',
+    warning: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+    clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/>'
+  };
+  const svg = (name, size) => '<svg xmlns="http://www.w3.org/2000/svg" class="shrink-0" width="' + size + '" height="' + size +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    icons[name] + '</svg>';
 %>
+
 <style>
-  .project-form select:enabled {
-    appearance: none;
-    cursor: pointer;
-    padding-right: 2.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 1rem center;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
   }
-  .project-form select:disabled { appearance: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .object-detail .rise { animation: rise .5s ease-out backwards; }
+  }
 </style>
-<section class="project-form mx-auto max-w-[1200px] space-y-5">
-  <nav class="flex items-center gap-2 text-sm text-slate-500" aria-label="Breadcrumb">
-    <a class="flex items-center gap-2 hover:text-blue-700" href="/manage/projects"><i data-lucide="arrow-left" class="h-4 w-4"></i> Manage Projects</a>
-    <i data-lucide="chevron-right" class="h-4 w-4"></i>
-    <span><%= title %></span>
+
+<section class="object-detail mx-auto max-w-[1500px] space-y-5">
+
+  <!-- BREADCRUMB -->
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-slate-500">
+    <a href="<%= returnURL %>" class="inline-flex items-center gap-2 hover:text-blue-700">
+      <%- svg("back", 16) %> <%= returnLabel %>
+    </a>
+    <%- svg("chevron", 16) %>
+    <span class="font-medium text-slate-700"><%= object.wricefID %></span>
   </nav>
-  <div class="flex items-center gap-4">
-    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl <%= deleting ? 'bg-red-600 shadow-red-900/25' : 'bg-[#0b2f6b] shadow-blue-900/25' %> text-white shadow-lg"><i data-lucide="<%= deleting ? 'trash-2' : editing ? 'pencil' : creating ? 'folder-plus' : 'folder-kanban' %>" class="h-6 w-6"></i></div>
-    <div class="min-w-0">
-      <h1 class="text-2xl font-bold tracking-tight text-[#092344]"><%= title %></h1>
-      <% if (project) { %><p class="mt-1 break-words text-sm text-slate-500"><%= project.projectName %></p><% } %>
+
+  <!-- PAGE HEADING -->
+  <div class="rise flex items-center gap-4">
+    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-lg <%= discarding ? 'bg-red-600 shadow-red-900/25' : 'bg-[#0b2f6b] shadow-blue-900/25' %>">
+      <%- svg(editing ? "pencil" : discarding ? "trash" : "eye", 24) %>
+    </div>
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-[#092344]"><%= editing ? "Edit" : discarding ? "Discard" : "View" %> <%= config.name %></h1>
+      <p class="mt-1 text-sm text-slate-500"><%= object.wricefID %> — <%= config.name %></p>
     </div>
   </div>
 
-  <% if (error) { %><div role="alert" class="rounded-xl border border-red-200 border-l-4 border-l-red-500 bg-red-50 p-4 text-sm text-red-700"><%= error %></div><% } %>
-  <% if (deleting) { %>
-    <div class="flex items-start gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">
-      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100"><i data-lucide="triangle-alert" class="h-5 w-5"></i></span>
+  <!-- MESSAGES -->
+  <% if (error) { %>
+    <div role="alert" class="rise rounded-2xl border border-red-200 border-l-4 border-l-red-500 bg-red-50 p-4 text-sm text-red-700 shadow-sm"><%= error %></div>
+  <% } %>
+
+  <% if (discarding) { %>
+    <div class="rise flex items-start gap-4 rounded-2xl border border-red-200 border-l-4 border-l-red-600 bg-red-50 p-5 text-red-700 shadow-sm">
+      <%- svg("warning", 24) %>
       <div>
-        <p class="font-semibold">Permanently delete this project?</p>
-        <p class="mt-1">No WRICEF objects are assigned to it. The project record will be removed permanently.</p>
+        <p class="font-semibold text-red-800">Confirm discard</p>
+        <p class="mt-1 text-sm">This object will be removed from active lists. Its WRICEF ID will not be deleted or reused.</p>
       </div>
     </div>
   <% } %>
-  <form method="post" <% if (viewing) { %>onsubmit="return false"<% } %> action="<%= action %>" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-    <% if (project) { %>
-      <aside class="relative overflow-hidden rounded-2xl bg-linear-to-br from-[#12408c] to-[#071a40] p-6 text-white shadow-xl shadow-blue-950/20 lg:sticky lg:top-4 lg:order-last lg:col-span-4">
+
+  <form id="objectForm" method="post" action="<%= action %>" class="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+    <input type="hidden" name="returnTo" value="<%= returnURL %>">
+
+    <!-- RECORD SUMMARY -->
+    <aside class="rise xl:sticky xl:top-0 xl:order-last xl:col-span-4">
+      <div class="relative overflow-hidden rounded-2xl bg-linear-to-br from-[#12408c] to-[#071a40] p-6 text-white shadow-xl shadow-blue-950/20">
         <div class="absolute inset-x-0 top-0 h-1 bg-[#d0101f]"></div>
-        <div class="pointer-events-none absolute -bottom-6 -right-4 opacity-[0.08]"><i data-lucide="folder-kanban" class="h-32 w-32"></i></div>
-        <div class="relative">
-          <p class="text-xs font-semibold uppercase tracking-wider text-blue-200">Project Status</p>
-          <p class="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold bg-white text-[#092344]"><span class="h-1.5 w-1.5 rounded-full <%= project.isActive ? 'bg-emerald-600' : 'bg-[#d0101f]' %>"></span><%= project.isActive ? "Active" : "Inactive" %></p>
-          <div class="mt-5 border-t border-dashed border-white/30 pt-5">
-            <p class="text-xs text-blue-200">Associated WRICEF Objects</p>
-            <p class="mt-2 text-4xl font-semibold tabular-nums"><%= project.wricefCount %></p>
-            <p class="mt-2 text-xs leading-relaxed text-blue-100">Includes active and discarded objects.</p>
+        <div class="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-white/5"></div>
+        <div class="pointer-events-none absolute -bottom-8 -right-4 opacity-[0.08]" aria-hidden="true">
+          <i data-lucide="fingerprint" class="h-32 w-32"></i>
+        </div>
+        <dl class="relative">
+          <dt class="text-xs font-semibold uppercase tracking-[0.15em] text-blue-200">WRICEF ID</dt>
+          <dd class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-dashed border-white/30 bg-white/10 px-4 py-4">
+            <span class="break-all font-mono text-2xl font-bold tracking-wider"><%= object.wricefID %></span>
+            <%- svg("lock", 20) %>
+          </dd>
+          <dt class="mt-5 text-xs text-blue-200">WRICEF Type</dt>
+          <dd class="mt-1 rounded-lg bg-white/10 px-3 py-2 text-sm font-semibold"><%= config.name %></dd>
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4">
+            <dt class="text-sm text-blue-200">Project Status</dt>
+            <dd>
+              <% if (object.projectIsActive === false) { %>
+                <span class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1 text-sm font-semibold text-[#092344]"><span class="h-1.5 w-1.5 rounded-full bg-[#d0101f]"></span> Inactive</span>
+              <% } else if (object.projectIsActive === true) { %>
+                <span class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1 text-sm font-semibold text-[#092344]"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span> Active</span>
+              <% } else { %>
+                <span class="text-sm text-blue-100">Project unavailable</span>
+              <% } %>
+            </dd>
           </div>
-          <% if (project.wricefCount > 0) { %><p class="mt-4 rounded-lg bg-white/10 p-3 text-xs text-blue-100">Deletion is unavailable while objects are assigned.</p><% } %>
+          <% if (object.projectIsActive === false) { %>
+            <p class="mt-3 rounded-lg bg-white/10 p-3 text-xs leading-relaxed text-white">The assigned project is inactive. This WRICEF object's own status is unchanged.</p>
+          <% } %>
+        </dl>
+      </div>
+    </aside>
+
+    <!-- FORM COLUMN -->
+    <div class="min-w-0 space-y-6 xl:col-span-8">
+
+      <div class="<%= cardClass %>">
+        <div class="flex items-center gap-3 border-b border-slate-100 px-6 py-4">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><%- svg("clipboard", 20) %></span>
+          <h2 class="text-base font-semibold text-[#092344]">General Information</h2>
         </div>
-      </aside>
-    <% } %>
-    <div class="min-w-0 space-y-5 <%= project ? 'lg:col-span-8' : 'lg:col-span-12' %>">
-      <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(9_35_68/0.05),0_16px_40px_-24px_rgb(9_35_68/0.3)]">
-        <div class="flex items-center gap-3 border-b border-slate-100 px-6 py-4 text-base font-semibold text-[#092344]">
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100"><i data-lucide="clipboard-list" class="h-5 w-5"></i></span>
-          Project Information
-        </div>
-        <div class="grid grid-cols-1 gap-5 p-6 md:grid-cols-2">
-          <label class="<%= labelClass %> md:col-span-2">Project Name <% if(writable) { %><span class="text-red-600">*</span><% } %>
-            <input name="projectName" required maxlength="100" value="<%= formData.projectName || "" %>" <%= writable ? "" : "disabled" %> class="<%= fieldClass %>">
+        <div class="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
+          <label class="<%= labelClass %> md:col-span-2">Project Name <% if (editing) { %><span class="text-red-600">*</span><% } %>
+            <% if (editing) { %>
+              <select id="project_ID" name="project_ID" required class="<%= fieldClass %>">
+                <option value="">Select Project</option>
+                <% if (object.project_ID && !projects.some(project => project.ID === object.project_ID)) { %>
+                  <option value="<%= object.project_ID %>" <%= selectedProjectID === object.project_ID ? "selected" : "" %>><%= object.projectName || "Current project" %> (Inactive — current project)</option>
+                <% } %>
+                <% projects.forEach(project => { %>
+                  <option value="<%= project.ID %>" <%= selectedProjectID === project.ID ? "selected" : "" %>><%= project.projectName %></option>
+                <% }) %>
+              </select>
+              <% if (object.projectIsActive === false) { %>
+                <p class="mt-2 text-xs font-normal text-slate-500">Keep the current project or choose an active project.</p>
+              <% } %>
+            <% } else { %>
+              <input value="<%= object.projectName || "—" %>" disabled class="<%= fieldClass %>">
+            <% } %>
           </label>
-          <label class="<%= labelClass %>">Start Date
-            <input type="date" name="startDate" value="<%= formData.startDate || "" %>" <%= writable ? "" : "disabled" %> class="<%= fieldClass %>">
-          </label>
-          <label class="<%= labelClass %>">Status <% if(writable) { %><span class="text-red-600">*</span><% } %>
-            <select name="isActive" required <%= writable ? "" : "disabled" %> class="<%= fieldClass %>">
-              <option value="true" <%= formData.isActive ? "selected" : "" %>>Active</option>
-              <option value="false" <%= !formData.isActive ? "selected" : "" %>>Inactive</option>
+          <label class="<%= labelClass %>">Business Stream <% if (editing) { %><span class="text-red-600">*</span><% } %>
+            <select name="stream" required <%= editing ? "" : "disabled" %> class="<%= fieldClass %>">
+              <option value="">Select stream</option>
+              <% if (object.stream && !streams.includes(object.stream)) { %><option selected value="<%= object.stream %>"><%= object.stream %> (existing)</option><% } %>
+              <% streams.forEach(stream=>{ %><option value="<%= stream %>" <%= object.stream===stream?"selected":"" %>><%= stream %></option><% }) %>
             </select>
-            <% if(writable) { %><p class="mt-2 text-xs font-normal text-slate-500">Inactive projects do not accept new assignments. Existing WRICEF objects remain unchanged.</p><% } %>
           </label>
-          <label class="<%= labelClass %> md:col-span-2">Description
-            <textarea name="description" maxlength="500" rows="4" <%= writable ? "" : "disabled" %> class="<%= fieldClass %> h-auto! resize-y leading-relaxed"><%= formData.description || "" %></textarea>
+          <label class="<%= labelClass %>">GPO Name <% if (editing) { %><span class="text-red-600">*</span><% } %>
+            <input name="gpoName" required maxlength="100" value="<%= object.gpoName || "" %>" <%= editing ? "" : "disabled" %> class="<%= fieldClass %>">
           </label>
+          <div class="md:col-span-2">
+            <% if (editing) { %>
+              <label class="<%= labelClass %>" for="description">Description <span class="text-red-600">*</span>
+                <textarea id="description" name="description" required maxlength="255" rows="4" class="<%= fieldClass %> h-auto! resize-y"><%= object.description || "" %></textarea>
+              </label>
+              <div class="mt-2 flex justify-between text-xs text-slate-500">
+                <span>Maximum 255 characters.</span>
+                <span id="descriptionCount"><%= (object.description || "").length %> / 255</span>
+              </div>
+            <% } else { %>
+              <p id="descriptionLabel" class="<%= labelClass %>">Description</p>
+              <div id="description" aria-labelledby="descriptionLabel" class="<%= fieldClass %> h-auto! border-slate-200! whitespace-pre-wrap break-words" style="overflow-wrap: anywhere; min-height: 3rem;"><%= object.description || "—" %></div>
+            <% } %>
+          </div>
         </div>
       </div>
-      <% if (editing) { %>
-        <div class="rounded-xl border <%= confirmRename ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-blue-200 bg-blue-50 text-blue-900' %> p-4 text-sm">
-          <% if (confirmRename) { %>
-            <p class="font-semibold">Confirm project rename</p>
-            <p class="mt-2">Renaming <strong><%= project.projectName %></strong> to <strong><%= formData.projectName %></strong> will change the displayed project name on all <strong><%= project.wricefCount %></strong> linked WRICEF objects, including discarded objects. Their IDs and details will not change.</p>
-            <input type="hidden" name="confirmedName" value="<%= formData.projectName %>">
-            <input type="hidden" name="previousName" value="<%= project.projectName %>">
-            <label class="mt-3 flex items-center gap-2 font-semibold"><input type="checkbox" name="confirmRename" value="yes" required class="h-4 w-4 accent-[#12408c]"> Confirm the rename and update all linked objects.</label>
+
+      <div class="<%= cardClass %>">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+          <div class="flex items-center gap-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><%- svg("list", 20) %></span>
+            <h2 class="text-base font-semibold text-[#092344]"><%= config.name %> Information</h2>
+          </div>
+          <% if (editing) { %><span class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500">Optional Fields</span><% } %>
+        </div>
+        <div class="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
+          <% config.fields.forEach(([key,label,max])=>{ %>
+            <label class="<%= labelClass %>"><%= label %>
+              <% if (editing && config.key === "interface" && key === "integrationType") { %>
+                <select name="integrationType" class="<%= fieldClass %>">
+                  <option value="">Select Integration Type</option>
+                  <% if (detail[key] && !integrationTypes.includes(detail[key])) { %>
+                    <option value="<%= detail[key] %>" selected><%= detail[key] %> (invalid — select a listed value or clear)</option>
+                  <% } %>
+                  <% integrationTypes.forEach(value => { %>
+                    <option value="<%= value %>" <%= detail[key] === value ? "selected" : "" %>><%= value %></option>
+                  <% }) %>
+                </select>
+              <% } else { %>
+                <input name="<%= key %>" maxlength="<%= max %>" value="<%= detail[key] || "" %>" placeholder="<%= editing ? "" : "—" %>" <%= editing ? "" : "disabled" %> class="<%= fieldClass %>">
+              <% } %>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <% if (discarding || isDiscarded) { %>
+        <div class="<%= cardClass %> p-6">
+          <label for="discardedReason" class="<%= labelClass %>">Discarded Reason <% if (discarding) { %><span class="font-normal text-slate-500">(Optional)</span><% } %></label>
+          <% if (discarding) { %>
+            <textarea id="discardedReason" name="discardedReason" maxlength="500" rows="4" placeholder="Enter the reason for discarding this object" class="<%= fieldClass %> h-auto! resize-y"><%= object.discardedReason || "" %></textarea>
+            <p class="mt-2 text-xs text-slate-500">Maximum 500 characters. This reason will be cleared when the object is restored.</p>
           <% } else { %>
-            Renaming this project will update the displayed project name on all <strong><%= project.wricefCount %></strong> associated WRICEF objects.
+            <p id="discardedReason" class="mt-2 whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700"><%= object.discardedReason || "No reason recorded." %></p>
           <% } %>
         </div>
       <% } %>
-      <% if (deleting) { %><label class="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800"><input type="checkbox" name="confirmDelete" value="yes" required class="h-4 w-4 accent-red-600"> I confirm permanent deletion of this project.</label><% } %>
-      <div class="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <a href="/manage/projects" class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-[#12408c] hover:text-[#12408c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12408c]"><%= viewing ? "Back" : "Cancel" %></a>
-        <% if (writable) { %><button type="submit" class="rounded-xl bg-[#003478] px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-900/20 transition hover:bg-[#092344] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12408c]"><%= creating ? "Create Project" : confirmRename ? "Confirm & Save" : "Save Changes" %></button><% } %>
-        <% if (viewing) { %><a href="/manage/projects/<%= project.ID %>/edit" class="rounded-xl bg-[#003478] px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-900/20 transition hover:bg-[#092344] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12408c]">Edit Project</a>
-          <% if (project.wricefCount === 0) { %><a href="/manage/projects/<%= project.ID %>/delete" class="rounded-xl border border-red-300 px-5 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50">Delete Project</a><% } %>
-        <% } %>
-        <% if (deleting) { %><button type="submit" class="rounded-xl bg-red-600 px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-red-900/20 transition hover:bg-red-700 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Delete Project</button><% } %>
+
+      <!-- ACTIONS -->
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-sm">
+        <div>
+          <% if (editing) { %><p class="text-xs text-slate-500"><span class="text-red-600">*</span> Required fields</p><% } %>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="<%= returnURL %>" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+            <%- svg("back", 16) %> <%= editing || discarding ? "Cancel" : "Back" %>
+          </a>
+          <% if (editing) { %>
+            <button type="submit" id="submitButton" class="inline-flex items-center gap-2 rounded-xl bg-[#003478] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-900/20 transition hover:bg-[#092344] disabled:cursor-not-allowed disabled:opacity-60">
+              <%- svg("save", 16) %> Save Changes
+            </button>
+          <% } %>
+          <% if (discarding) { %>
+            <button type="submit" id="submitButton" class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-red-900/20 transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60">
+              <%- svg("trash", 16) %> Confirm Discard
+            </button>
+          <% } %>
+        </div>
       </div>
     </div>
   </form>
 </section>
+
+<script>
+  (() => {
+    const form = document.getElementById("objectForm");
+    const description = document.getElementById("description");
+    const count = document.getElementById("descriptionCount");
+    const button = document.getElementById("submitButton");
+
+    if (count) {
+      description.addEventListener("input", () => {
+        count.textContent = description.value.length + " / 255";
+      });
+    }
+
+    // Block double submits, and re-enable after browser Back
+    if (button) {
+      form.addEventListener("submit", () => { button.disabled = true; });
+      window.addEventListener("pageshow", () => { button.disabled = false; });
+    }
+  })();
+</script>
