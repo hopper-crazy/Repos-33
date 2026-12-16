@@ -1,1 +1,4 @@
-By the time Gayathri comes online, could you check in SICF on MDG prod (pmg) how the /mdgflp service is defined? It doesn't exist in the Dev MDG system (dmg). That could be why the MDG tile opens /sap/bc/ui2/flp in Dev, but /mdgflp in Prod.
+Hi Thomas,
+
+Thanks for providing the SAP AI Core service key. Since we don’t have the required permissions to create deployments ourselves, could you please deploy an LLM model for our use case? Once the deployment is running, please share the deployment ID—we need it to configure our application to call the model via the SAP AI Core inference endpoint.
+
