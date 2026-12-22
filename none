@@ -1,9 +1,1 @@
-**Title:** Create BTP Space and HANA HDI Container for WRICEF ID Generator
-
-**Steps / Details:**
-1. Create a Cloud Foundry space in **[Org/Subaccount]** for the WRICEF ID generator app.
-2. Create an SAP HANA Cloud HDI container service instance in that space.
-3. Share the space name, HDI container instance name, and service key/binding details.
-
-**Comment:**
-We built an SAP WRICEF ID generator and want to deploy it on BTP. We need a dedicated space and HANA Cloud HDI container to store generated WRICEF IDs and object info. We don’t have permissions to create these, so please provision them and share connection details.
+python -m uvicorn app:app --host 0.0.0.0 --port 7888 --workers 1
