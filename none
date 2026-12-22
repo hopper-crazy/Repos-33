@@ -7,7 +7,7 @@ CLASS zcl_spice_review_demo DEFINITION
 
     TYPES ty_amount TYPE p LENGTH 16 DECIMALS 2.
 
-    TYPES: BEGIN OF ty_result,
+    TYPES: BEGIN OF ty_flight,
              carrid       TYPE sflight-carrid,
              carrname     TYPE scarr-carrname,
              connid       TYPE sflight-connid,
@@ -16,33 +16,23 @@ CLASS zcl_spice_review_demo DEFINITION
              cityto       TYPE spfli-cityto,
              price        TYPE sflight-price,
              currency     TYPE sflight-currency,
-             total_seats  TYPE i,
-             booked_seats TYPE i,
+             seatsmax     TYPE i,
+             seatsocc     TYPE i,
              available    TYPE i,
              occupancy    TYPE ty_amount,
              discount     TYPE ty_amount,
              tax          TYPE ty_amount,
-             revenue      TYPE ty_amount,
              final_price  TYPE ty_amount,
+             revenue      TYPE ty_amount,
              status       TYPE c LENGTH 20,
-           END OF ty_result.
+           END OF ty_flight.
 
-    TYPES tt_result TYPE STANDARD TABLE OF ty_result
-                    WITH EMPTY KEY.
-
-    TYPES: BEGIN OF ty_summary,
-             total_flights   TYPE i,
-             total_seats     TYPE i,
-             total_booked    TYPE i,
-             total_available TYPE i,
-             total_revenue   TYPE ty_amount,
-             average_price   TYPE ty_amount,
-             occupancy       TYPE ty_amount,
-           END OF ty_summary.
+    TYPES tt_flights TYPE STANDARD TABLE OF ty_flight
+                     WITH DEFAULT KEY.
 
     METHODS constructor.
 
-    METHODS run
+    METHODS execute
       IMPORTING
         iv_carrier   TYPE sflight-carrid OPTIONAL
         iv_date_from TYPE d OPTIONAL
@@ -50,38 +40,57 @@ CLASS zcl_spice_review_demo DEFINITION
         iv_currency  TYPE sflight-currency DEFAULT 'USD'
         iv_limit     TYPE i DEFAULT 1000
       RETURNING
-        VALUE(rt_results) TYPE tt_result.
+        VALUE(rt_flights) TYPE tt_flights.
 
-    METHODS get_summary
+    METHODS get_total_revenue
       RETURNING
-        VALUE(rs_summary) TYPE ty_summary.
+        VALUE(rv_revenue) TYPE ty_amount.
 
-    METHODS get_expensive_flights
+    METHODS get_average_price
       RETURNING
-        VALUE(rt_results) TYPE tt_result.
+        VALUE(rv_price) TYPE ty_amount.
 
-    METHODS get_result_count
+    METHODS get_flight_count
       RETURNING
         VALUE(rv_count) TYPE i.
 
+    METHODS get_expensive_flights
+      RETURNING
+        VALUE(rt_flights) TYPE tt_flights.
+
+    METHODS convert_currency
+      IMPORTING
+        iv_amount TYPE ty_amount
+        iv_source TYPE sflight-currency
+        iv_target TYPE sflight-currency
+      RETURNING
+        VALUE(rv_amount) TYPE ty_amount.
+
   PRIVATE SECTION.
 
-    DATA mo_repository TYPE REF TO lcl_flight_repository.
-    DATA mo_calculator TYPE REF TO lcl_flight_calculator.
+    DATA mt_flights TYPE STANDARD TABLE OF sflight.
+    DATA mt_carriers TYPE STANDARD TABLE OF scarr.
+    DATA mt_routes TYPE STANDARD TABLE OF spfli.
 
-    DATA mt_flights TYPE lcl_flight_repository=>tt_flights.
-    DATA mt_routes TYPE lcl_flight_repository=>tt_routes.
-    DATA mt_carriers TYPE lcl_flight_repository=>tt_carriers.
+    DATA mt_results TYPE tt_flights.
 
-    DATA mt_results TYPE tt_result.
-    DATA ms_summary TYPE ty_summary.
+    DATA mv_total_revenue TYPE ty_amount.
+    DATA mv_average_price TYPE ty_amount.
+    DATA mv_total_seats TYPE i.
+    DATA mv_booked_seats TYPE i.
+    DATA mv_available_seats TYPE i.
+    DATA mv_flight_count TYPE i.
+    DATA mv_occupancy TYPE ty_amount.
+    DATA mv_discount TYPE ty_amount.
+    DATA mv_tax TYPE ty_amount.
 
-    DATA mv_processed TYPE i.
-    DATA mv_unused TYPE string.
     DATA mv_error TYPE abap_bool.
+    DATA mv_unused TYPE string.
+    DATA mv_counter TYPE i.
 
-    CONSTANTS gc_currency TYPE c LENGTH 3 VALUE 'USD'.
     CONSTANTS gc_discount TYPE i VALUE 10.
+    CONSTANTS gc_tax TYPE i VALUE 18.
+    CONSTANTS gc_currency TYPE c LENGTH 3 VALUE 'USD'.
 
     METHODS load_data
       IMPORTING
@@ -91,6 +100,18 @@ CLASS zcl_spice_review_demo DEFINITION
       IMPORTING
         iv_currency TYPE sflight-currency
         iv_limit    TYPE i.
+
+    METHODS calculate_discount
+      IMPORTING
+        iv_price TYPE sflight-price
+      RETURNING
+        VALUE(rv_discount) TYPE ty_amount.
+
+    METHODS calculate_tax
+      IMPORTING
+        iv_price TYPE sflight-price
+      RETURNING
+        VALUE(rv_tax) TYPE ty_amount.
 
     METHODS calculate_summary.
 
@@ -103,21 +124,22 @@ CLASS zcl_spice_review_demo IMPLEMENTATION.
 
   METHOD constructor.
 
-    CREATE OBJECT mo_repository.
-    CREATE OBJECT mo_calculator.
-
-    mv_processed = 0.
+    mv_flight_count = 0.
+    mv_total_revenue = 0.
+    mv_counter = 0.
 
   ENDMETHOD.
 
 
-  METHOD run.
+  METHOD execute.
 
     IF iv_limit < 0.
       mv_error = abap_true.
     ENDIF.
 
-    load_data( iv_carrier ).
+    load_data(
+      iv_carrier = iv_carrier
+    ).
 
     IF iv_date_from IS NOT INITIAL.
 
@@ -134,36 +156,54 @@ CLASS zcl_spice_review_demo IMPLEMENTATION.
 
     prepare_results( ).
 
-    rt_results = mt_results.
+    rt_flights = mt_results.
 
   ENDMETHOD.
 
 
   METHOD load_data.
 
-    mt_flights = mo_repository->get_flights(
-      iv_carrier = iv_carrier
-    ).
+    DATA lv_count TYPE i.
 
-    mt_carriers = mo_repository->get_carriers( ).
+    IF iv_carrier IS INITIAL.
 
-    mt_routes = mo_repository->get_routes(
-      it_flights = mt_flights
-    ).
+      SELECT *
+        FROM sflight
+        INTO TABLE @mt_flights.
+
+    ELSE.
+
+      SELECT *
+        FROM sflight
+        WHERE carrid = @iv_carrier
+        INTO TABLE @mt_flights.
+
+    ENDIF.
+
+    SELECT *
+      FROM scarr
+      INTO TABLE @mt_carriers.
+
+    SELECT *
+      FROM spfli
+      FOR ALL ENTRIES IN @mt_flights
+      WHERE carrid = @mt_flights-carrid
+        AND connid = @mt_flights-connid
+      INTO TABLE @mt_routes.
+
+    DESCRIBE TABLE mt_flights LINES mv_flight_count.
 
   ENDMETHOD.
 
 
   METHOD process_data.
 
-    DATA ls_result TYPE ty_result.
-    DATA ls_route TYPE spfli.
+    DATA ls_result TYPE ty_flight.
     DATA ls_carrier TYPE scarr.
+    DATA ls_route TYPE spfli.
 
-    DATA lv_count TYPE i.
     DATA lv_unused TYPE string.
-    DATA lv_discount TYPE ty_amount.
-    DATA lv_tax TYPE ty_amount.
+    DATA lv_count TYPE i.
 
     LOOP AT mt_flights INTO DATA(ls_flight).
 
@@ -182,9 +222,10 @@ CLASS zcl_spice_review_demo IMPLEMENTATION.
         WHERE carrid = @ls_flight-carrid
         INTO @ls_result-carrname.
 
-      ls_route = mo_repository->get_route(
-        iv_carrier = ls_flight-carrid
-      ).
+      SELECT SINGLE *
+        FROM spfli
+        WHERE carrid = @ls_flight-carrid
+        INTO @ls_route.
 
       ls_result-carrid = ls_flight-carrid.
       ls_result-connid = ls_flight-connid.
@@ -196,34 +237,32 @@ CLASS zcl_spice_review_demo IMPLEMENTATION.
       ls_result-price = ls_flight-price.
       ls_result-currency = iv_currency.
 
-      ls_result-total_seats = ls_flight-seatsmax.
-      ls_result-booked_seats = ls_flight-seatsocc.
+      ls_result-seatsmax = ls_flight-seatsmax.
+      ls_result-seatsocc = ls_flight-seatsocc.
 
       ls_result-available =
         ls_flight-seatsmax - ls_flight-seatsocc.
 
       ls_result-occupancy =
-        mo_calculator->calculate_occupancy(
-          iv_total  = ls_flight-seatsmax
-          iv_booked = ls_flight-seatsocc
-        ).
+        ls_flight-seatsocc /
+        ls_flight-seatsmax * 100.
 
-      lv_discount = mo_calculator->calculate_discount(
+      ls_result-discount = calculate_discount(
         iv_price = ls_flight-price
       ).
 
-      lv_tax = mo_calculator->calculate_tax(
+      ls_result-tax = calculate_tax(
         iv_price = ls_flight-price
       ).
-
-      ls_result-discount = lv_discount.
-      ls_result-tax = lv_tax.
 
       ls_result-final_price =
-        ls_flight-price + lv_discount + lv_tax.
+        ls_result-price +
+        ls_result-discount +
+        ls_result-tax.
 
       ls_result-revenue =
-        ls_result-final_price * ls_flight-seatsocc.
+        ls_result-final_price *
+        ls_flight-seatsocc.
 
       IF ls_result-available = 0.
 
@@ -241,9 +280,9 @@ CLASS zcl_spice_review_demo IMPLEMENTATION.
 
       APPEND ls_result TO mt_results.
 
-      ADD 1 TO mv_processed.
+      ADD 1 TO mv_counter.
 
-      IF mv_processed > iv_limit.
+      IF mv_counter > iv_limit.
         EXIT.
       ENDIF.
 
@@ -252,37 +291,73 @@ CLASS zcl_spice_review_demo IMPLEMENTATION.
   ENDMETHOD.
 
 
+  METHOD calculate_discount.
+
+    IF iv_price > 1000.
+
+      mv_discount = iv_price * 10 / 100.
+
+    ELSEIF iv_price > 500.
+
+      mv_discount = iv_price * 5 / 100.
+
+    ELSEIF iv_price > 100.
+
+      mv_discount = iv_price * 2 / 100.
+
+    ENDIF.
+
+    rv_discount = mv_discount.
+
+  ENDMETHOD.
+
+
+  METHOD calculate_tax.
+
+    DATA lv_tax_rate TYPE i.
+
+    lv_tax_rate = 18.
+
+    IF iv_price < 100.
+
+      lv_tax_rate = 5.
+
+    ELSEIF iv_price > 1000.
+
+      lv_tax_rate = 28.
+
+    ENDIF.
+
+    mv_tax = iv_price * lv_tax_rate / 100.
+
+    rv_tax = mv_tax.
+
+  ENDMETHOD.
+
+
   METHOD calculate_summary.
 
     LOOP AT mt_results INTO DATA(ls_result).
 
-      ADD 1 TO ms_summary-total_flights.
+      mv_total_revenue =
+        mv_total_revenue + ls_result-revenue.
 
-      ms_summary-total_seats =
-        ms_summary-total_seats +
-        ls_result-total_seats.
+      mv_total_seats =
+        mv_total_seats + ls_result-seatsmax.
 
-      ms_summary-total_booked =
-        ms_summary-total_booked +
-        ls_result-booked_seats.
+      mv_booked_seats =
+        mv_booked_seats + ls_result-seatsocc.
 
-      ms_summary-total_available =
-        ms_summary-total_available +
-        ls_result-available.
-
-      ms_summary-total_revenue =
-        ms_summary-total_revenue +
-        ls_result-revenue.
+      mv_available_seats =
+        mv_available_seats + ls_result-available.
 
     ENDLOOP.
 
-    ms_summary-average_price =
-      ms_summary-total_revenue /
-      ms_summary-total_booked.
+    mv_average_price =
+      mv_total_revenue / mv_booked_seats.
 
-    ms_summary-occupancy =
-      ms_summary-total_booked /
-      ms_summary-total_seats * 100.
+    mv_occupancy =
+      mv_booked_seats / mv_total_seats * 100.
 
   ENDMETHOD.
 
@@ -298,9 +373,23 @@ CLASS zcl_spice_review_demo IMPLEMENTATION.
   ENDMETHOD.
 
 
-  METHOD get_summary.
+  METHOD get_total_revenue.
 
-    rs_summary = ms_summary.
+    rv_revenue = mv_total_revenue.
+
+  ENDMETHOD.
+
+
+  METHOD get_average_price.
+
+    rv_price = mv_average_price.
+
+  ENDMETHOD.
+
+
+  METHOD get_flight_count.
+
+    rv_count = mv_flight_count.
 
   ENDMETHOD.
 
@@ -311,20 +400,45 @@ CLASS zcl_spice_review_demo IMPLEMENTATION.
 
       IF ls_result-price > 1000.
 
-        APPEND ls_result TO rt_results.
+        SELECT SINGLE carrname
+          FROM scarr
+          WHERE carrid = @ls_result-carrid
+          INTO @ls_result-carrname.
+
+        APPEND ls_result TO rt_flights.
 
       ENDIF.
 
     ENDLOOP.
 
-    SORT rt_results BY price.
+    SORT rt_flights BY price.
 
   ENDMETHOD.
 
 
-  METHOD get_result_count.
+  METHOD convert_currency.
 
-    rv_count = mv_processed.
+    IF iv_source = iv_target.
+
+      rv_amount = iv_amount.
+
+    ELSEIF iv_target = 'USD'.
+
+      rv_amount = iv_amount / 83.
+
+    ELSEIF iv_target = 'INR'.
+
+      rv_amount = iv_amount * 83.
+
+    ELSEIF iv_target = 'EUR'.
+
+      rv_amount = iv_amount * '0.92'.
+
+    ELSE.
+
+      rv_amount = iv_amount.
+
+    ENDIF.
 
   ENDMETHOD.
 
