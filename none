@@ -1,13 +1,8 @@
-Step 2 — Create the XSUAA service
-From your project root, where xs-security.json is located, run:
-cf create-service xsuaa application spice-uaa -c xs-security.json
+4. Check from BAS itself
+Open the BAS terminal and execute the following commands.
+cf target -o mkcdev-az-east -s wricefid-app
 
-This is the standard command for provisioning XSUAA using an application security descriptor. SAP Help Portal
-Step 3 — Verify creation
-cf service spice-uaa
+cf services
 
-Wait until the creation status is successful.
-Step 4 — Deploy again
-python deploy.py
-
-Important: Your YAML
+Then check your existing HDI container.
+cf service <hdi-instance-name>
