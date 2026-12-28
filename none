@@ -1,8 +1,13 @@
-import requests
+Step 2 — Create the XSUAA service
+From your project root, where xs-security.json is located, run:
+cf create-service xsuaa application spice-uaa -c xs-security.json
 
-url = "https://DF5CLNT010.dest/sap/bc/adt/programs/programs/ZTEST/source/main"
+This is the standard command for provisioning XSUAA using an application security descriptor. SAP Help Portal
+Step 3 — Verify creation
+cf service spice-uaa
 
-response = requests.get(url, headers={"Accept": "*/*"}, timeout=30)
+Wait until the creation status is successful.
+Step 4 — Deploy again
+python deploy.py
 
-print(response.status_code)
-print(response.text)
+Important: Your YAML
