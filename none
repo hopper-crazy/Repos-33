@@ -6,3 +6,7 @@ cf services
 
 Then check your existing HDI container.
 cf service <hdi-instance-name>
+Required role collections need to be assigned to the respective users for both the SPICE and WRICEF ID applications in SAP BTP.
+
+This is required to ensure that authorized users can access the applications and perform operations based on their assigned roles.
+
