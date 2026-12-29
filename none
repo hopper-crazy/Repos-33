@@ -10,3 +10,7 @@ Required role collections need to be assigned to the respective users for both t
 
 This is required to ensure that authorized users can access the applications and perform operations based on their assigned roles.
 
+1. Open SAP BTP Cockpit.
+2. Navigate to Security → Role Collections.
+3. Assign the required roles to users for SPICE and WRICEF ID.
+4. Save and verify application access.
